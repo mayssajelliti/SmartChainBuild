@@ -1,0 +1,58 @@
+<!-- templates/result.html -->
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Détection de fissures</title>
+    <style>
+        body { font-family: Arial; max-width: 600px; margin: 40px auto; }
+        .result { margin-top: 20px; padding: 15px; background: #f9f9f9; }
+        .defect { color: #d32f2f; font-weight: bold; }
+        .clean { color: #388e3c; font-weight: bold; }
+        button { padding: 10px 20px; background: #1976d2; color: white; border: none; cursor: pointer; margin-top: 15px; }
+    </style>
+</head>
+<body>
+    <h2>📸 Résultat de l'analyse</h2>
+    <div id="result"></div>
+
+    <!-- Formulaire caché pour la blockchain -->
+    <form id="blockchainForm" method="POST" action="/blockchain" style="display:none;">
+        <input type="hidden" name="filename" id="filename">
+        <input type="hidden" name="is_crack" id="is_crack">
+        <input type="hidden" name="confidence" id="confidence">
+        <input type="text" name="location" placeholder="Localisation (ex: ENIS, Sfax)" required>
+    </form>
+
+    <div id="blockchainBtn" style="display:none; margin-top: 20px;">
+        <button type="button" onclick="document.getElementById('blockchainForm').style.display='block'; this.style.display='none';">
+            ✅ Enregistrer dans la Blockchain
+        </button>
+    </div>
+
+    <script>
+        // Récupérer les données depuis l'URL (passées par Flask après /predict)
+        const urlParams = new URLSearchParams(window.location.search);
+        const filename = urlParams.get('filename');
+        const isCrack = urlParams.get('is_crack') === 'true';
+        const confidence = urlParams.get('confidence');
+        const status = isCrack ? 'Défaut détecté' : 'Aucun défaut';
+
+        if (filename) {
+            const className = isCrack ? 'defect' : 'clean';
+            document.getElementById('result').innerHTML = `
+                <div class="result">
+                    <p><strong>Fichier :</strong> ${filename}</p>
+                    <p><strong>Statut :</strong> <span class="${className}">${status}</span></p>
+                    <p><strong>Confiance :</strong> ${confidence}</p>
+                </div>
+            `;
+            // Remplir les champs cachés
+            document.getElementById('filename').value = filename;
+            document.getElementById('is_crack').value = isCrack;
+            document.getElementById('confidence').value = confidence;
+            // Afficher le bouton
+            document.getElementById('blockchainBtn').style.display = 'block';
+        }
+    </script>
+</body>
+</html>

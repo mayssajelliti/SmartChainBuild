@@ -1,0 +1,14 @@
+artifact_uri: mlflow-artifacts:/995762499159092728/cf1449097de546b7bf1a948cb3e254e9/artifacts
+end_time: null
+entry_point_name: ''
+experiment_id: '995762499159092728'
+lifecycle_stage: active
+run_id: cf1449097de546b7bf1a948cb3e254e9
+run_name: cnn_custom
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1765106361196
+status: 1
+tags: []
+user_id: mayss

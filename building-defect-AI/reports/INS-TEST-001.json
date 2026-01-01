@@ -1,0 +1,14 @@
+{
+  "inspection_id": "INS-TEST-001",
+  "timestamp": "2025-12-05T20:53:42.553137Z",
+  "status": "defect",
+  "location": "ENIS, Sfax",
+  "severity": "high",
+  "detections": [
+    {
+      "class": "crack",
+      "confidence": 0.92
+    }
+  ],
+  "validated_by": "user_demo"
+}

@@ -1,0 +1,85 @@
+<!-- templates/upload.html -->
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Détection de fissures</title>
+    <style>
+        body { font-family: Arial; max-width: 600px; margin: 40px auto; }
+        .result { margin-top: 20px; padding: 15px; background: #f9f9f9; }
+        .defect { color: #d32f2f; font-weight: bold; }
+        .clean { color: #388e3c; font-weight: bold; }
+        button.blockchain { 
+            margin-top: 15px; 
+            padding: 8px 16px; 
+            background: #1976d2; 
+            color: white; 
+            border: none; 
+            cursor: pointer; 
+        }
+    </style>
+</head>
+<body>
+    <h2>📸 Upload une image de béton</h2>
+    <form id="uploadForm" enctype="multipart/form-data">
+        <input type="file" name="file" accept="image/*" required>
+        <input type="text" name="location" placeholder="Localisation (ex: ENIS, Sfax)" required style="width:100%; margin:10px 0; padding:6px;">
+        <button type="submit">Analyser</button>
+    </form>
+    <div id="result"></div>
+
+    <script>
+        document.getElementById('uploadForm').onsubmit = async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const res = await fetch('/predict', { method: 'POST', body: formData });
+            const data = await res.json();
+
+            let html = `<h3>Résultat de l'analyse :</h3>`;
+            if (data.error) {
+                html += `<p style="color:red">${data.error}</p>`;
+            } else {
+                const className = data.is_crack ? 'defect' : 'clean';
+                html += `
+                    <div class="result">
+                        <p><strong>Fichier :</strong> ${data.filename}</p>
+                        <p><strong>Localisation :</strong> ${data.location}</p>
+                        <p><strong>Statut :</strong> <span class="${className}">${data.status}</span></p>
+                        <p><strong>Confiance :</strong> ${data.confidence}</p>
+                    </div>
+                    <form id="blockchainForm" style="margin-top:15px;">
+                        <input type="hidden" name="filename" value="${data.filename}">
+                        <input type="hidden" name="is_crack" value="${data.is_crack}">
+                        <input type="hidden" name="confidence" value="${data.confidence}">
+                        <input type="hidden" name="location" value="${data.location}">
+                        <button type="submit" class="blockchain">✅ Enregistrer dans la Blockchain</button>
+                    </form>
+                `;
+            }
+            document.getElementById('result').innerHTML = html;
+
+            // Ajouter un gestionnaire au nouveau formulaire
+            document.getElementById('blockchainForm')?.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const bcForm = new FormData(e.target);
+                const bcRes = await fetch('/blockchain', { method: 'POST', body: bcForm });
+                const bcData = await bcRes.json();
+
+                let bcHtml = `<h3>🔗 Enregistré sur la Blockchain :</h3>`;
+                if (bcData.error) {
+                    bcHtml += `<p style="color:red">❌ ${bcData.error}</p>`;
+                } else {
+                    bcHtml += `
+                        <div class="result" style="background:#e8f5e9;">
+                            <p><strong>TxHash :</strong> <code>${bcData.tx_hash}</code></p>
+                            <p><strong>Rapport Hash :</strong> ${bcData.report_hash}</p>
+                            <p><strong>QR Code :</strong></p>
+                            <img src="${bcData.qr_code_url}" width="150">
+                        </div>
+                    `;
+                }
+                document.getElementById('result').innerHTML = bcHtml;
+            });
+        };
+    </script>
+</body>
+</html>
